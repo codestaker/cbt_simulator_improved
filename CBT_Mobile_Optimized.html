@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CBT Exam Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px 15px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* LOGIN SCREEN */
+        #loginScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+        }
+
+        .login-form {
+            width: 100%;
+            text-align: center;
+        }
+
+        .login-form h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+            background: #fadbd8;
+            padding: 12px;
+            border-radius: 5px;
+        }
+
+        /* EXAM SCREEN */
+        #examScreen {
+            display: none;
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-counter {
+            font-size: 14px;
+            color: #666;
+            font-weight: 600;
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: 700;
+            padding: 8px 15px;
+            border-radius: 8px;
+            background: #f0f0f0;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .timer.warning {
+            background: #fff3cd;
+            color: #cc8800;
+        }
+
+        .timer.danger {
+            background: #f8d7da;
+            color: #a92a2a;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .question-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 17px;
+            color: #333;
+            margin-bottom: 18px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .option:active {
+            transform: scale(0.98);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            margin-right: 12px;
+        }
+
+        .option input[type="radio"]:checked {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .option.selected {
+            background: #e8f0ff;
+            border-color: #667eea;
+        }
+
+        .exam-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-nav {
+            flex: 0 1 auto;
+            padding: 12px 18px;
+            font-size: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .btn-nav:active {
+            transform: scale(0.95);
+        }
+
+        .btn-submit {
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            flex: 1;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:active {
+            transform: none;
+        }
+
+        /* RESULTS SCREEN */
+        #resultsScreen {
+            display: none;
+        }
+
+        .results-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .results-summary h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .score-display {
+            font-size: 44px;
+            font-weight: 700;
+            margin: 18px 0;
+        }
+
+        .score-details {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 18px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 14px 18px;
+            border-radius: 8px;
+            min-width: 110px;
+        }
+
+        .score-item-label {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .score-item-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .questions-review {
+            margin-top: 25px;
+        }
+
+        .questions-review h3 {
+            font-size: 18px;
+            margin-bottom: 18px;
+            color: #333;
+        }
+
+        .question-review-item {
+            background: #f8f9fa;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            border-left: 5px solid #ddd;
+        }
+
+        .question-review-item.correct {
+            border-left-color: #27ae60;
+        }
+
+        .question-review-item.incorrect {
+            border-left-color: #e74c3c;
+        }
+
+        .question-review-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .review-answer {
+            margin: 8px 0;
+            font-size: 13px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .review-answer.user-answer {
+            border-left: 3px solid #e74c3c;
+            color: #d9534f;
+        }
+
+        .review-answer.correct-answer {
+            border-left: 3px solid #27ae60;
+            color: #27ae60;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .status-badge.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .button-group {
+            text-align: center;
+            margin-top: 25px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-retry {
+            background: #667eea;
+            color: white;
+            padding: 12px 18px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .btn-retry:active {
+            transform: scale(0.98);
+        }
+
+        .btn-logout {
+            background: #e74c3c;
+            color: white;
+            padding: 12px 18px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .btn-logout:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 10px;
+            }
+
+            .content {
+                padding: 15px 12px;
+            }
+
+            .header {
+                padding: 15px 12px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .question-text {
+                font-size: 15px;
+            }
+
+            .option {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .score-display {
+                font-size: 38px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-retry, .btn-logout {
+                min-width: auto;
+            }
+
+            .exam-controls {
+                flex-direction: column;
+            }
+
+            .btn-nav {
+                flex: 1;
+            }
+
+            .btn-submit {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 CBT Exam</h1>
+            <p>Practice Test</p>
+        </div>
+
+        <div class="content">
+            <!-- LOGIN SCREEN -->
+            <div id="loginScreen">
+                <div class="login-form">
+                    <h2>Welcome</h2>
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" placeholder="124140" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" placeholder="seap2026" autocomplete="off">
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="doLogin()">LOGIN</button>
+                    <div class="error-message" id="errorMessage"></div>
+                </div>
+            </div>
+
+            <!-- EXAM SCREEN -->
+            <div id="examScreen" style="display: none;">
+                <div class="exam-header">
+                    <div class="question-counter">Q <span id="currentQuestion">1</span>/30</div>
+                    <div class="timer" id="timer">30:00</div>
+                </div>
+
+                <div class="question-box">
+                    <div class="question-text" id="questionText"></div>
+                    <div class="options-container" id="optionsContainer"></div>
+                </div>
+
+                <div class="exam-controls">
+                    <button type="button" class="btn-nav" id="prevBtn" onclick="prevQuestion()">← PREV</button>
+                    <button type="button" class="btn-submit" onclick="submitExam()">SUBMIT</button>
+                    <button type="button" class="btn-nav" id="nextBtn" onclick="nextQuestion()">NEXT →</button>
+                </div>
+            </div>
+
+            <!-- RESULTS SCREEN -->
+            <div id="resultsScreen" style="display: none;">
+                <div class="results-summary">
+                    <h2>✓ Exam Complete!</h2>
+                    <div class="score-display" id="scoreDisplay">0%</div>
+                    <div class="score-details">
+                        <div class="score-item">
+                            <div class="score-item-label">Correct</div>
+                            <div class="score-item-value" id="correctCount">0</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-label">Wrong</div>
+                            <div class="score-item-value" id="incorrectCount">0</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-label">Time</div>
+                            <div class="score-item-value" id="timeUsed">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="questions-review">
+                    <h3>Review Answers</h3>
+                    <div id="questionsReviewContainer"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-retry" onclick="startExam()">TRY AGAIN</button>
+                    <button type="button" class="btn-logout" onclick="doLogout()">LOGOUT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+            // PUBLIC SERVICE RULES
+            {category:"Public Service Rules",question:"A loss of government revenue as a result of negligence by an officer is punished by",options:["Interdiction","Deferred Increment","Secondment","Surcharge"],correct:3},{category:"Public Service Rules",question:"An officer who is denied increment is said to be on",options:["Deployment","Special Duty","Secondment","Interdiction"],correct:2},{category:"Public Service Rules",question:"Retired Civil Servants may be reengaged into career post only on",options:["Recruitment","Special Duty","Deployment","Contract"],correct:3},{category:"Public Service Rules",question:"When secondment becomes unlimited, it shall be treated as",options:["Special Secondment","Secondment","Posting On Emergency Duty","Posting On Special Duty"],correct:3},{category:"Public Service Rules",question:"Financing a parastatal by the State Government is through",options:["Transfer","Estimated","Grants","Subvention"],correct:3},{category:"Public Service Rules",question:"Parliamentary approval of a government expected income and expenditure every year is called",options:["Budget","Stock verifier","Budget padding","Estimated"],correct:0},{category:"Public Service Rules",question:"The ultimate penalty for a serious misconduct is",options:["Dismissal","Probation","Deployment","Interdiction"],correct:0},{category:"Public Service Rules",question:"'Classified Correspondence' means",options:["Top Secret","Oath of Secrecy","Legal Statement","Code of Conduct"],correct:0},{category:"Public Service Rules",question:"The commonest means of information in the civil service is",options:["Circular","SPADEV","Gazette","Civil Service Rule"],correct:0},{category:"Public Service Rules",question:"Breaches of rules and ethics in the Civil Service are classified under",options:["Discipline","Inefficiency","Oath of Secrecy","Appointment"],correct:0},{category:"Public Service Rules",question:"The political Head of a Ministry is",options:["Permanent Secretary","Commissioner","Head of Service","Director General"],correct:1},{category:"Public Service Rules",question:"A specific act of wrong doing/improper behavior is",options:["Misbehaviour","Misconduct","Inefficiency","Memorandum"],correct:1},{category:"Public Service Rules",question:"The post to which the Civil Service Commission cannot make appointment is",options:["Director","Permanent Secretary","Administrative Office","Principal officer"],correct:1},{category:"Public Service Rules",question:"The Civil Service is made up of FOUR D's. One of them is demand. Demand means",options:["Training","Recruitment","Staff Audit","Posting"],correct:1},{category:"Public Service Rules",question:"A compensation paid by an employer for service rendered by the employees is called",options:["Allowance","Salary","Loan","Immunity"],correct:1},{category:"Public Service Rules",question:"Movement of officers from one Grade Level to another is through",options:["Deployment","Interdiction","Promotion","Secondment"],correct:2},{category:"Public Service Rules",question:"A Public Corporation is also known as",options:["Personnel Management Board","Teaching Service Commission","Parastatal","Civil Service"],correct:2},{category:"Public Service Rules",question:"Newly appointed officers into the Civil Service are placed on for a period of 2 years.",options:["Interdiction","Gazette","Probation","Appointment"],correct:2},{category:"Public Service Rules",question:"A temporary officer is an officer in the Civil Service who is not on ___ employment.",options:["Probation","Contract","Permanent","Expected"],correct:2},{category:"Public Service Rules",question:"A newly recruited Officer into the Civil Service who needs additional professional experience before full appointment is called",options:["Recruit","Officer","Pupil","Special Adviser"],correct:2},{category:"Public Service Rules",question:"Pilfering of government property is a type of",options:["Fraud","Adjustment","Regulation","Debt"],correct:0},{category:"Public Service Rules",question:"An act of deliberate omission and commission for personal benefit is referred to as",options:["Fraud","Virement","Interdiction","Financial embarrassment"],correct:0},{category:"Public Service Rules",question:"Transfer is the same as",options:["Deployment","Secondment","Advancement","Posting"],correct:0},{category:"Public Service Rules",question:"In Public Service, PMB represents",options:["Public Management Board","Personal Management Board","Parastatal Monitoring Board","Personnel Management Board"],correct:3},{category:"Public Service Rules",question:"Breaches of the Rules and Ethics in the Civil Service are classified under",options:["Discipline","Recruitment","Contract","Ethics"],correct:0},{category:"Public Service Rules",question:"When a circular is marked XXX, the subject matter requires ___ attention",options:["Urgent","Immediate","Prolonged","Danger"],correct:1},{category:"Public Service Rules",question:"The process of evaluating the conduct of an officer in the performance of his/her duties annually is",options:["APER","SPADEV","APERDEV","SPAAER"],correct:1},{category:"Public Service Rules",question:"Any appointment made in order to fill a post that is temporarily vacant is referred to as ___ appointment",options:["Irregular","Acting","Deferred","Substantive"],correct:1},{category:"Public Service Rules",question:"Dispatch in the Civil Service refers to",options:["Recruitment","Posting","Recall","Intelligence"],correct:1},{category:"Public Service Rules",question:"In the Civil Service, development refers to",options:["Deployment","Training","Discipline","Disengagement"],correct:1},
+            // FINANCIAL REGULATION
+            {category:"Financial Regulation",question:"A Treasury Bill is also known as",options:["Dedicated Account","Unsecured Loan","Augmentation","Floating Debt"],correct:2},{category:"Financial Regulation",question:"Authority to Incur Expenditure (A.I.E.) is also known as",options:["Budgeting","Departmental Vote Book","Dedicated Account","Departmental Warrant"],correct:3},{category:"Financial Regulation",question:"The control of government expenditure is made possible by",options:["Tenders Board","General Warrant","Treasury Bills","Vote Book"],correct:3},{category:"Financial Regulation",question:"A process of setting financial goals and making decisions is called",options:["Augmentation","Due Economy","Due Process","Budgeting"],correct:3},{category:"Financial Regulation",question:"Board of Survey is also known as",options:["Public Accounts Committee","Survivor Benefit","Treasury Single Account","Stock Verifier"],correct:0},{category:"Financial Regulation",question:"A book that contains the account for the financial transactions of an organization is called",options:["Ledger","Journal","Folio","Virement"],correct:0},{category:"Financial Regulation",question:"The total expenditure incurred in the payment of staff salaries and allowances is called",options:["Personnel Cost","Virement","Imprest Costs","Treasury Single Account"],correct:0},{category:"Financial Regulation",question:"Financing a parastatal by a State Government is through",options:["Subventions","Estimates","Warrant","Aids"],correct:0},{category:"Financial Regulation",question:"When certain rules are followed before financial commitment is made is referred to as",options:["Due Process","Due Verification","Due Economy","Due Expenditure"],correct:0},{category:"Financial Regulation",question:"L.P.C. stands for",options:["Last Pay Certificate","Last Payment Career","Last Public Course","Last Payment Cash"],correct:0},{category:"Financial Regulation",question:"Recurrent Expenditure shall be conveyed in one of the following except",options:["Provisional General Warrant","Virement","Development Fund [Special]","Supplementary [Contingencies]"],correct:1},{category:"Financial Regulation",question:"A depletion of Government fund at a given time is called",options:["Shortage of Treasury funds","Loss","Bank Charges","Shortage of account funds"],correct:0},{category:"Financial Regulation",question:"Below the Line account is also known as",options:["Running Cost","Dedicated Account","Treasury Single Account","Public Debt"],correct:2},{category:"Financial Regulation",question:"T.R. in accounting refers to",options:["Treasury Revenue","Treasury Receipt","Treasury Resources","Tr15"],correct:0},{category:"Financial Regulation",question:"Loans raised by Government and not yet paid for is known as",options:["Public Bills","Public Debt","Running Cost","Survivor Benefits"],correct:1},{category:"Financial Regulation",question:"Extra budgetary provisions incurred subject to the approval of the Governor and the House of Assembly is also known as",options:["Appropriation","Augmentation","Estimates","Hanzard"],correct:1},{category:"Financial Regulation",question:"The Funds Manager in Lagos State is",options:["Commissioner of Finance","Accountant General","Head of Service","Governor"],correct:0},{category:"Financial Regulation",question:"An alert to the authority that a fraud is suspected/established is",options:["audit Query","Treasury Query","Audit Alarm","Treasury Alarm"],correct:2},{category:"Financial Regulation",question:"An example of a Floating Debt is",options:["Personnel Costs","Departmental Warrant","Treasury Bill","Treasury Receipts"],correct:2},{category:"Financial Regulation",question:"R.O.I. refers to",options:["Revenue on Installment","Reserve of Intention","Return on Investment","Result of Investigation"],correct:2},{category:"Financial Regulation",question:"The method adopted in preparing the budget such that the organization can keep maximum results from the resources is",options:["Budgeting System","Budgeting Inspectorate","Medium Term Expenditure Framework","Treasury Single Account"],correct:0},{category:"Financial Regulation",question:"The Head of a Self-Accounting unit is the",options:["Auditor General","Accountant General","Commissioner","Accounting Officer"],correct:0},{category:"Financial Regulation",question:"Which of these bodies are responsible for dealing with economic crimes corruption in Nigeria?",options:["CCB, CBN, EFCC","ICPC, CCB, EFCC","EFCC, ICPC, CBN","CBN, CCB, ICPC"],correct:1},{category:"Financial Regulation",question:"Which of the following is not a capital expenditure",options:["Rent and Stationeries","Electrification","Road Construction","Purchase of Vehicles"],correct:0},{category:"Financial Regulation",question:"On-payment voucher is prepared to cover",options:["Receipts","Allocations","Deductions","Transfers"],correct:0},{category:"Financial Regulation",question:"Before an Accounting Officer is reimbursed for running a cost, the previous one must have been",options:["Retired","Incurred","Receipted","Accounted"],correct:2},{category:"Financial Regulation",question:"A Security Vote may be spent by which of these officers",options:["Principal","Permanent Secretary","Vice Chancellor","Commissioner"],correct:0},{category:"Financial Regulation",question:"The Obligation incumbent on an officer to give a full report of his/her stewardship while in office is called",options:["Stewardship","Accountability","Auditability","Financial Regulations easury Report"],correct:1},
+            // COMMON LAW (30 questions)
+            {category:"Common Law",question:"National Human Rights Commission is an establishment of the following",options:["Local Government","State Government","Federal Government","World Bank"],correct:2},{category:"Common Law",question:"The total number of the Local Government throughout the Federation is",options:["662","774","580","840"],correct:1},{category:"Common Law",question:"How many old divisions do we have in Lagos state as at 1970",options:["5","7","3","8"],correct:0},{category:"Common Law",question:"Who is the first governor general of Nigeria?",options:["Chief Obafemi Awolowo","Dr Nnamdi Azikwe","General Muritala Muhammad","General Yakubu Gowon"],correct:1},{category:"Common Law",question:"Nigeria amalgamation took place in the year",options:["1922","1960","1914","1942"],correct:2},{category:"Common Law",question:"Western Nigeria Broadcasting service opened the first Television in Africa in the year",options:["1960","1955","1959","1963"],correct:2},{category:"Common Law",question:"The Nigerian senate consists of ___ members",options:["72","109","96","164"],correct:1},{category:"Common Law",question:"Which branch of the government has the responsibility of making laws?",options:["Executive","legislature","judiciary","public complaints commission"],correct:1},{category:"Common Law",question:"Lagos state has ___ local government according to 1999 constitution",options:["57","24","37","20"],correct:2},{category:"Common Law",question:"An Appeal from the High Court goes to one of the following courts",options:["Customary court of appeal","Sharia court of appeal","Court of appeal","Federal High Court"],correct:2},{category:"Common Law",question:"One of these is not an essential element of a valid contract",options:["Legal formalities","Contractual incapacity","offer and acceptance","Consideration"],correct:1},{category:"Common Law",question:"___is an agreement between two parties which is intended to give rise to legal relations",options:["agency","property","contract","tort"],correct:2},{category:"Common Law",question:"The process of depriving persons of the right of voting is known as",options:["Prohibition","Disqualification","Disfranchisement","Enfranchisement"],correct:2},{category:"Common Law",question:"___is the intentional application of force to another person",options:["assault","liability","battery","false imprisonment"],correct:0},{category:"Common Law",question:"Nuisance is categorized into two; they are",options:["Public and private nuisance","basic and standard nuisance","restricted and unrestricted nuisance","private and contributory nuisance"],correct:0},{category:"Common Law",question:"___ is the breach of a legal duty",options:["negligence","breach of duty","nuisance","liability"],correct:0},{category:"Common Law",question:"___is a defamation in a permanent form",options:["slander","Libel","newspaper cuttings","altercation between colleagues"],correct:1},{category:"Common Law",question:"Which branch of government is responsible for making law?",options:["executive","judiciary","legislature","public servant"],correct:2},{category:"Common Law",question:"Agency can be terminated through all of these except one",options:["mutual agreement","expiration of the agreed period of time","death of either party","one of the parties settling the agency agreement on fire"],correct:3},{category:"Common Law",question:"The rights of an agent against his principal include",options:["reimbursement at expenses incurred in the course of the agency","a lien over the principal's property under his care when the principal refuses to reimburse just expenses","right to an increase of remuneration proportionate to the national minimum wage","N/A"],correct:0},{category:"Common Law",question:"The duties of an employee include",options:["obedience of lawful orders","use of reasonable care and skill","domestic help","running errands to carry out dubious actions for financial reward"],correct:0},{category:"Common Law",question:"The contract of employment in the private sector is governed by",options:["verbal agreement","written agreement","informal letter from the director to applicant","offer of employment"],correct:1},{category:"Common Law",question:"The contract of employment of a public servant is governed by",options:["General law","special rules and regulations","general orders for civil servants","terms stated by the trade union congress"],correct:1},{category:"Common Law",question:"One of these is not a rule of law",options:["the law of the land is supreme","every person is subject to the law","the law for the rich must be different from the poor","all persons are equal before the law"],correct:2},{category:"Common Law",question:"The Nigeria senate consists of how many members",options:["109","72","108","64"],correct:0},{category:"Common Law",question:"The clerk of the national assembly is appointed by",options:["Judicial service commission","national assembly service commission","office of the president of the federal republic of Nigeria","the federal civil service commission"],correct:1},{category:"Common Law",question:"The courts established by the Nigeria constitution exclude one of these",options:["Federal sharia court of appeal","human rights court","customary court of appeal","magistrate courts"],correct:1},{category:"Common Law",question:"In a criminal proceeding, a case must be",options:["fair hearing","conviction of the accused person","proved beyond reasonable doubt","setting the accused person free"],correct:2},{category:"Common Law",question:"What is an act of God?",options:["an event that happens with God in charge","an act that is beyond human control","an act that renders the victim accountable to the state","an act contemplated by the party"],correct:1},{category:"Common Law",question:"A person who initiates the making of a contract is called",options:["a contractor","a broker","an offeror","an offeree"],correct:2},{category:"Common Law",question:"Some of the ways of creating agency are all of the following except one",options:["express agreement","implied authority","public announcement by one of the parties","death of the offeror"],correct:3},
+            // LOCAL ACTS (30 questions)
+            {category:"Local Acts",question:"The federal capital was moved to Abuja from Lagos in the year",options:["1999","1991","1996","1988"],correct:1},{category:"Local Acts",question:"Who was the first premier of Western region?",options:["Sir Adetokunbo Ademola","Chief Obafemi Awolowo","Sir Adesoji Aderemi","Chief Ladoke Akintola"],correct:1},{category:"Local Acts",question:"Who was the first indigenous Chief Justice of Nigeria?",options:["Sir Adetokunbo Ademola","Justice Ayo Irikefe","Justice Fatayi Williams","Justice Ibidapo Obe"],correct:0},{category:"Local Acts",question:"Lagos state was created in the year",options:["1972","1967","1970","1983"],correct:1},{category:"Local Acts",question:"In what year was Nigeria divided into 19 states?",options:["1974","1972","1976","1992"],correct:1},{category:"Local Acts",question:"Operation feed the nation was launched in what year?",options:["1976","1978","1979","1977"],correct:2},{category:"Local Acts",question:"The Nigerian tribune newspaper was established by Chief Obafemi Awolowo in what year?",options:["1962","1946","1949","1950"],correct:2},{category:"Local Acts",question:"Nigeria became a federal republic in what year?",options:["1960","1959","1963","1965"],correct:2},{category:"Local Acts",question:"Nigeria was divided into 12 States in what year?",options:["1962","1969","1967","1972"],correct:2},{category:"Local Acts",question:"Nigeria civil war came to an end in what year?",options:["1969","1972","1970","1973"],correct:2},{category:"Local Acts",question:"Sir Michael Otedola was elected as the governor of Lagos State in what year?",options:["1994 - 1996","1992 - 1993","1997 - 1998","1990 - 1992"],correct:3},{category:"Local Acts",question:"Who is the Chairman of African Development Bank?",options:["Mr. Akinwunmi Adesina","Mr Charles Soludo","Mr Tunde Lemo","Mr Paul Adefrasin"],correct:0},{category:"Local Acts",question:"Badagry local government in Lagos state has the following except",options:["1st storey building in Nigeria","home of tourism","slave trade relies and lagoon","national arts theatre"],correct:3},{category:"Local Acts",question:"Lagos State University was established by the regime of Lateef Kayode Jakande in what year?",options:["1979","1984","1983","1982"],correct:2},{category:"Local Acts",question:"The first private university in Nigeria is",options:["Bowen university — Iwo, Osun State","Igbinedion University- Okada, Edo State","Babcock University — Ilisan, Ogun State","Achievers University- Owo, Ondo State"],correct:0},{category:"Local Acts",question:"Lagos State as at December 2019 has how many judicial divisions?",options:["4","5","6","8"],correct:2},{category:"Local Acts",question:"Who is the current Chief Judge of Lagos State?",options:["Hon. Justice Opeyemi Olufunmilayo Oke","Hon. Justice K.O. Alogba","Hon. Justice E.O. Williams Dawodu","Hon. Justice O.A. Taiwo"],correct:1},{category:"Local Acts",question:"The Chief Justice of Nigeria is",options:["Justice Ibrahim Tanko Muhammad","Justice Sylvester Ngwufe","Justice Olukayode ariwoola","Justice John Inyang Okoro"],correct:2},{category:"Local Acts",question:"Who is the chief judge of Lagos state",options:["Justice Inumidua Akande","Justice Olufunmilayo Atillade","Justice Alogba","Justice Opeyemi Oke"],correct:2},{category:"Local Acts",question:"Who is the first indigenous chief judge of Nigeria?",options:["Sir Daley Alexandria","Justice Kayode Esho","Justice Mohammed Bello","Aloma Mariam Mukhtar"],correct:0},{category:"Local Acts",question:"The first Governor of Lagos State is",options:["Brigadier Mobolaji Johnson","Alhaji Lateef Kayode Jakande","Sir Ebitu Ukiwe","Brigadier Raji Rasaki"],correct:1},{category:"Local Acts",question:"When was the Land Use Act promulgated",options:["1976","1980","1978","1972"],correct:2},{category:"Local Acts",question:"The speaker of the House of Representative is",options:["Hon. Mudasiru Obasa","Hon. Gbajablamila","Hon. Yakabu Dogara","Hon. Idris Umar"],correct:0},{category:"Local Acts",question:"In an election petition matters judgement must be delivered within how many days",options:["120 days","90 days","80 days","70 days"],correct:1},{category:"Local Acts",question:"Lagos state was created in what year",options:["1972","1967","1976","1979"],correct:1},{category:"Local Acts",question:"How many local Governments do we have in Nigeria?",options:["672","774","448","702"],correct:1},{category:"Local Acts",question:"The first minister of Nigeria is",options:["Dr. Nnamdi Azikwe","Alhaji Tafawa Balewa","Chief Obafemi Awolowo","Sir Adetokunbo Ademola"],correct:1},{category:"Local Acts",question:"National Youth Service Corps was established in what year",options:["1972","1973","1986","1970"],correct:1},{category:"Local Acts",question:"Nigeria became a Republic in what year",options:["1960","1963","1964","1965"],correct:1},{category:"Local Acts",question:"Lagos State has ___ Local Government areas and ___ Local Council Development areas",options:["20 and 17","20 and 37","20 and 27","20 and 47"],correct:2},{category:"Local Acts",question:"Marrying more than one wife under the matrimonial causes Law in Nigeria is an offence which is called",options:["Polyandry","monogamy","bigamy","Lesbianism"],correct:2}
+        ];
+
+        let state = {
+            currentQuestion: 0,
+            answers: {},
+            startTime: null,
+            questions: [],
+            timerInterval: null
+        };
+
+        function shuffle(arr) {
+            let a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function doLogin() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const err = document.getElementById('errorMessage');
+
+            if (user === '124140' && pass === 'seap2026') {
+                err.style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('examScreen').style.display = 'block';
+                startExam();
+            } else {
+                err.textContent = '❌ Invalid credentials';
+                err.style.display = 'block';
+            }
+        }
+
+        function startExam() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            state.questions = shuffle(allQuestions).slice(0, 30);
+            state.currentQuestion = 0;
+            state.answers = {};
+            state.startTime = new Date();
+
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('examScreen').style.display = 'block';
+            document.getElementById('timer').textContent = '30:00';
+            document.getElementById('timer').className = 'timer';
+
+            startTimer();
+            showQuestion();
+        }
+
+        function startTimer() {
+            let seconds = 30 * 60;
+            const timerEl = document.getElementById('timer');
+
+            state.timerInterval = setInterval(() => {
+                seconds--;
+                const m = Math.floor(seconds / 60);
+                const s = seconds % 60;
+                timerEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+
+                if (seconds <= 300) timerEl.classList.add('warning');
+                if (seconds <= 60) {
+                    timerEl.classList.remove('warning');
+                    timerEl.classList.add('danger');
+                }
+                if (seconds <= 0) {
+                    clearInterval(state.timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const q = state.questions[state.currentQuestion];
+            document.getElementById('currentQuestion').textContent = state.currentQuestion + 1;
+            document.getElementById('questionText').textContent = q.question;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            q.options.forEach((opt, i) => {
+                const label = document.createElement('label');
+                label.className = 'option';
+                if (state.answers[state.currentQuestion] === i) {
+                    label.classList.add('selected');
+                }
+                label.innerHTML = `<input type="radio" name="answer" value="${i}" ${state.answers[state.currentQuestion] === i ? 'checked' : ''}><span>${String.fromCharCode(65 + i)}) ${opt}</span>`;
+                label.onclick = (e) => {
+                    e.preventDefault();
+                    state.answers[state.currentQuestion] = i;
+                    document.querySelectorAll('.option').forEach(x => x.classList.remove('selected'));
+                    label.classList.add('selected');
+                };
+                container.appendChild(label);
+            });
+
+            document.getElementById('prevBtn').disabled = state.currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = state.currentQuestion === state.questions.length - 1;
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestion < state.questions.length - 1) {
+                state.currentQuestion++;
+                showQuestion();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function prevQuestion() {
+            if (state.currentQuestion > 0) {
+                state.currentQuestion--;
+                showQuestion();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function submitExam() {
+            clearInterval(state.timerInterval);
+
+            let correct = 0;
+            const results = [];
+
+            state.questions.forEach((q, i) => {
+                const ans = state.answers[i];
+                const isCorrect = ans === q.correct;
+                if (isCorrect) correct++;
+
+                results.push({
+                    q: q.question,
+                    userAns: ans !== undefined ? q.options[ans] : 'Not answered',
+                    correctAns: q.options[q.correct],
+                    ok: isCorrect
+                });
+            });
+
+            const timeEnd = new Date();
+            const timeUsed = Math.floor((timeEnd - state.startTime) / 1000);
+            const mins = Math.floor(timeUsed / 60);
+            const secs = timeUsed % 60;
+
+            document.getElementById('examScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+
+            const percent = Math.round((correct / 30) * 100);
+            document.getElementById('scoreDisplay').textContent = percent + '%';
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = 30 - correct;
+            document.getElementById('timeUsed').textContent = mins + 'm ' + secs + 's';
+
+            const revDiv = document.getElementById('questionsReviewContainer');
+            revDiv.innerHTML = '';
+
+            results.forEach((r, i) => {
+                const div = document.createElement('div');
+                div.className = 'question-review-item ' + (r.ok ? 'correct' : 'incorrect');
+                div.innerHTML = `
+                    <div class="question-review-title">
+                        Q${i + 1}: ${r.q}
+                        <span class="status-badge ${r.ok ? 'correct' : 'incorrect'}">${r.ok ? '✓' : '✗'}</span>
+                    </div>
+                    <div class="review-answer user-answer"><strong>Your:</strong> ${r.userAns}</div>
+                    ${!r.ok ? `<div class="review-answer correct-answer"><strong>Correct:</strong> ${r.correctAns}</div>` : ''}
+                `;
+                revDiv.appendChild(div);
+            });
+
+            window.scrollTo(0, 0);
+        }
+
+        function doLogout() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('examScreen').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') {
+                doLogin();
+            }
+        });
+    </script>
+</body>
+</html>
